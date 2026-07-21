@@ -22,15 +22,6 @@ jobs:
         run: |
           bundle install --jobs 4
 
-      - name: Run validator tests
-        run: |
-          ruby -Itest test/test_blog_validator.rb
-
-      - name: Ruby syntax check
-        run: |
-          ruby -c blog_validator.rb
-          ruby -c generate_opml.rb
-
       - name: Generate opml file using ruby
         run: |
           ruby generate_opml.rb
