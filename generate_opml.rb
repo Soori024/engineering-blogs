@@ -5,6 +5,8 @@ require 'feedbag'
 require 'json'
 require 'nokogiri'
 
+require_relative 'lib/blog_validator'
+
 OUTPUT_FILENAME = 'engineering_blogs.opml'
 TITLE = 'Engineering Blogs'
 
@@ -12,6 +14,15 @@ TITLE = 'Engineering Blogs'
 readme = File.open('README.md', 'r')
 contents = readme.read
 matches = contents.scan(/\* (.*) (http.*)/)
+
+# validate the parsed entries before doing any (slow) RSS lookups so that
+# contributors get immediate, actionable feedback about problems in the
+# dataset. Validation never modifies the data and never blocks generation of
+# the valid entries.
+validation_entries = matches.map { |name, web_url| { name: name, web_url: web_url } }
+validation = BlogValidator.validate(validation_entries)
+puts validation.report
+puts
 
 # skip over blogs that aren't found
 unavailable = []
