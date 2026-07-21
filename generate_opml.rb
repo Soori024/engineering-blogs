@@ -5,6 +5,8 @@ require 'feedbag'
 require 'json'
 require 'nokogiri'
 
+require_relative 'blog_validator'
+
 OUTPUT_FILENAME = 'engineering_blogs.opml'
 TITLE = 'Engineering Blogs'
 
@@ -12,6 +14,17 @@ TITLE = 'Engineering Blogs'
 readme = File.open('README.md', 'r')
 contents = readme.read
 matches = contents.scan(/\* (.*) (http.*)/)
+
+# Validate the parsed entries before generation. This is a lightweight
+# quality-control step: it reports missing names, missing/invalid URLs,
+# and duplicate entries so contributors get clear feedback, but it
+# never modifies source data and never blocks generation of the valid
+# entries below.
+Struct.new('ParsedEntry', :name, :web_url) unless defined?(Struct::ParsedEntry)
+parsed_entries = matches.map { |m| Struct::ParsedEntry.new(m[0], m[1]) }
+validation_issues = BlogValidator.validate(parsed_entries)
+puts BlogValidator.format_report(validation_issues)
+puts
 
 # skip over blogs that aren't found
 unavailable = []
